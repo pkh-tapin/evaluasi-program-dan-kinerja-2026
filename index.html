@@ -3,57 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Evaluasi Program & Kinerja PKH</title>
+  <title>Laporan Evaluasi Program & Kinerja PKH</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body { overflow-x: hidden; background: #f1f5f9; }
+    .doc-paper {
+      font-family: "Times New Roman", Times, serif;
+      color: #111827;
+      line-height: 1.55;
+      font-size: 12pt;
+    }
+    .doc-block { page-break-inside: avoid; break-inside: avoid; }
+    @page {
+      size: A4 portrait;
+      margin: 18mm 18mm 18mm 18mm;
+    }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      .print-container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .doc-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
     }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- HEADER -->
+  <!-- HEADER NAVIGASI -->
   <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div>
         <h1 class="text-sm sm:text-base font-bold leading-tight">Evaluasi Program & Kinerja PKH</h1>
-        <p class="text-[11px] text-amber-300">Kabupaten / Kota • Kalimantan Selatan (WITA)</p>
+        <p class="text-[11px] text-amber-300">Kalimantan Selatan • Zona Waktu WITA</p>
       </div>
       <div class="flex gap-1.5">
-        <button onclick="switchTab('user')" id="btnTabUser" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950">Form Isi</button>
+        <button onclick="switchTab('user')" id="btnTabUser" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950">Form Pendamping</button>
         <button onclick="switchTab('admin')" id="btnTabAdmin" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white hover:bg-blue-700">Admin</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-3 sm:px-4 py-5 pb-16">
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 py-5 pb-16 print-container">
 
     <!-- ================= TAB USER (POIN 1 & 2) ================= -->
     <section id="tabUser">
-      <div id="userSuccessCard" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-5 mb-5 text-center shadow-sm">
-        <div class="text-emerald-700 font-bold text-lg mb-1">Laporan Berhasil Terkirim!</div>
-        <p class="text-xs text-slate-600 mb-3">
-          ID Laporan: <strong id="successId"></strong> | Waktu: <strong id="successTime"></strong><br>
-          Demi menjaga privasi, Anda tidak dapat melihat data milik pendamping lain. Silakan unduh salinan bukti isian Anda di bawah ini.
-        </p>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button onclick="downloadUserDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
-          <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Cetak / PDF</button>
-          <button onclick="resetUserForm()" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold">Isi Baru</button>
+      <!-- Kartu Sukses & Unduh Dokumen Individu -->
+      <div id="userSuccessCard" class="hidden bg-white rounded-xl p-5 mb-5 shadow-sm border border-emerald-300">
+        <div class="no-print bg-emerald-50 border border-emerald-200 rounded-lg p-4 mb-5 text-center">
+          <div class="text-emerald-800 font-bold text-base mb-1">Laporan Berhasil Disimpan</div>
+          <p class="text-xs text-slate-600 mb-3">
+            ID: <strong id="successId"></strong> | Waktu: <strong id="successTime"></strong><br>
+            Data pendamping lain disembunyikan demi privasi. Silakan unduh Word (.doc) atau cetak PDF di bawah ini.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="downloadUserDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
+            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Cetak / Simpan PDF</button>
+            <button onclick="resetUserForm()" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold">Isi Laporan Baru</button>
+          </div>
         </div>
+
+        <!-- Pratinjau Dokumen User Sesuai Urutan -->
+        <div id="userDocPreview" class="doc-paper"></div>
       </div>
 
-      <form id="formLaporan" onsubmit="submitLaporan(event)" class="space-y-4">
-        <!-- Identitas -->
+      <!-- Form Input Pendamping -->
+      <form id="formLaporan" onsubmit="submitLaporan(event)" class="space-y-4 no-print">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
           <h2 class="text-sm font-bold text-blue-950 border-b pb-2 mb-3">Identitas Wilayah & Pendamping</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold mb-1">Kabupaten / Kota *</label>
-              <input type="text" name="kabKota" required value="Kabupaten Tapin" class="w-full border rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+              <label class="block text-xs font-semibold mb-1">Kab/kota *</label>
+              <input type="text" name="kabKota" required placeholder="Contoh: Kabupaten Tapin" class="w-full border rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Kecamatan *</label>
@@ -68,86 +87,81 @@
 
         <!-- Poin 1 -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <h2 class="text-sm font-bold text-blue-950 border-b pb-2 mb-3">1. Inventarisir Permasalahan / Kendala Pelaksanaan Penugasan di Lapangan</h2>
+          <h2 class="text-sm font-bold text-blue-950 border-b pb-2 mb-3">1. Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan</h2>
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-semibold mb-1">Permasalahan / Kendala *</label>
-              <textarea name="p1Masalah" rows="2" required class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+              <textarea name="p1Masalah" rows="2" required placeholder="Uraikan permasalahan/kendala di lapangan..." class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Usulan Solusi *</label>
-              <textarea name="p1Solusi" rows="2" required class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+              <textarea name="p1Solusi" rows="2" required placeholder="Uraikan usulan solusi..." class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Saran *</label>
-              <textarea name="p1Saran" rows="2" required class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+              <textarea name="p1Saran" rows="2" required placeholder="Uraikan saran..." class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
             </div>
           </div>
         </div>
 
         <!-- Poin 2 -->
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-5">
-          <h2 class="text-sm font-bold text-blue-950 border-b pb-2">2. Laporan Capaian Pelaksanaan Penugasan</h2>
+          <h2 class="text-sm font-bold text-blue-950 border-b pb-2">2. Laporan capaian atas (a - e & keberhasilan pencapaian)</h2>
 
-          <!-- Container auto-generated 2a - 2e -->
-          <div id="capaianFields" class="space-y-5"></div>
+          <div id="capaianFields" class="space-y-4"></div>
 
           <div class="pt-2 border-t">
-            <label class="block text-xs font-bold text-blue-950 mb-1">Keberhasilan Pencapaian Pelaksanaan Penugasan</label>
-            <textarea name="keberhasilan" rows="2" placeholder="Ringkasan capaian/keberhasilan menonjol di wilayah Anda..." class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+            <label class="block text-xs font-bold text-blue-950 mb-1">Keberhasilan pencapaian pelaksanaan penugasan *</label>
+            <textarea name="keberhasilan" rows="2" required placeholder="Uraikan keberhasilan pencapaian pelaksanaan penugasan..." class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
           </div>
         </div>
 
         <button type="submit" id="btnSubmitUser" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-bold py-3 rounded-xl text-sm shadow transition">
-          Kirim Laporan Sekarang
+          Kirim Laporan & Siapkan Dokumen
         </button>
       </form>
     </section>
 
     <!-- ================= TAB ADMIN (REKAP + POIN 3) ================= -->
     <section id="tabAdmin" class="hidden">
-      <!-- Login Box -->
-      <div id="adminLoginBox" class="max-w-sm mx-auto bg-white rounded-xl p-5 shadow-sm border border-slate-200 mt-6">
+      <div id="adminLoginBox" class="max-w-sm mx-auto bg-white rounded-xl p-5 shadow-sm border border-slate-200 mt-6 no-print">
         <h2 class="text-sm font-bold text-blue-950 mb-1">Login Admin / Katim</h2>
-        <p class="text-xs text-slate-500 mb-3">Masukkan password admin untuk melihat rekap & mengisi Poin 3 (Kinerja SDM).</p>
-        <input type="password" id="adminPassInput" placeholder="Password Admin" class="w-full border rounded-lg px-3 py-2 text-xs mb-3 outline-none focus:ring-2 focus:ring-blue-500">
+        <p class="text-xs text-slate-500 mb-3">Akses rekap laporan, input Poin 3 (Kinerja SDM BNBA), dan unduh laporan resmi.</p>
+        <input type="password" id="adminPassInput" placeholder="Masukkan password admin" class="w-full border rounded-lg px-3 py-2 text-xs mb-3 outline-none focus:ring-2 focus:ring-blue-500">
         <button onclick="loginAdmin()" id="btnLoginAdmin" class="w-full bg-blue-950 text-white py-2 rounded-lg text-xs font-bold">Masuk Dashboard</button>
         <p id="loginErr" class="text-xs text-red-600 mt-2 hidden"></p>
       </div>
 
-      <!-- Dashboard Admin -->
       <div id="adminDashboard" class="hidden space-y-5">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
           <div>
-            <h2 class="text-sm font-bold text-blue-950">Dashboard Rekap Admin</h2>
-            <p class="text-xs text-slate-500">Total masuk: <strong id="countLaporan">0</strong> laporan | Poin 3 SDM: <strong id="countSdm">0</strong> entri</p>
+            <h2 class="text-sm font-bold text-blue-950">Rekap Laporan Evaluasi PKH</h2>
+            <p class="text-xs text-slate-500">Total pendamping masuk: <strong id="countLaporan">0</strong> | Data SDM Poin 3: <strong id="countSdm">0</strong></p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="fetchAdminData(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
-            <button onclick="exportAdminDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export Word (.doc)</button>
-            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export PDF / Cetak</button>
+            <button onclick="exportAdminDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
+            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export / Cetak PDF</button>
             <button onclick="logoutAdmin()" class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Keluar</button>
           </div>
         </div>
 
         <!-- Form Poin 3 (Khusus Admin) -->
         <div class="bg-red-50 rounded-xl p-4 shadow-sm border border-red-200 no-print">
-          <h3 class="text-sm font-bold text-red-900 mb-3">3. Input Kinerja SDM Bermasalah (BNBA) — Khusus Admin</h3>
+          <h3 class="text-sm font-bold text-red-900 mb-3">3. Input Laporan Kinerja SDM Bermasalah (BNBA) & Tindak Lanjut — Khusus Admin</h3>
           <form id="formSdm" onsubmit="submitSdm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" name="kabKota" required value="Kabupaten Tapin" placeholder="Kab/Kota" class="border rounded-lg px-3 py-2 text-xs bg-white">
+            <input type="text" name="kabKota" required placeholder="Kab/kota (contoh: Kabupaten Tapin)" class="border rounded-lg px-3 py-2 text-xs bg-white">
             <input type="text" name="namaSdm" required placeholder="Nama SDM (BNBA)" class="border rounded-lg px-3 py-2 text-xs bg-white">
-            <input type="text" name="wilayahKerja" required placeholder="Wilayah Kerja (Kec/Desa)" class="border rounded-lg px-3 py-2 text-xs bg-white sm:col-span-2">
-            <textarea name="uraianMasalah" rows="2" required placeholder="Uraian permasalahan kinerja..." class="border rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+            <input type="text" name="wilayahKerja" required placeholder="Wilayah kerja (Kecamatan / Desa)" class="border rounded-lg px-3 py-2 text-xs bg-white sm:col-span-2">
+            <textarea name="uraianMasalah" rows="2" required placeholder="Uraian kinerja SDM yang bermasalah..." class="border rounded-lg px-3 py-2 text-xs bg-white"></textarea>
             <textarea name="tindakLanjut" rows="2" required placeholder="Tindak lanjut yang sudah dilakukan..." class="border rounded-lg px-3 py-2 text-xs bg-white"></textarea>
-            <button type="submit" id="btnSubmitSdm" class="sm:col-span-2 bg-red-800 hover:bg-red-700 text-white py-2 rounded-lg text-xs font-bold">Simpan Data Poin 3 ke Spreadsheet</button>
+            <button type="submit" id="btnSubmitSdm" class="sm:col-span-2 bg-red-800 hover:bg-red-700 text-white py-2 rounded-lg text-xs font-bold">Simpan Laporan Poin 3</button>
           </form>
         </div>
 
-        <!-- Area Cetak Rekap Resmi -->
-        <div id="adminPrintArea" class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 text-xs leading-relaxed">
-          <h2 class="text-center font-bold text-sm uppercase underline mb-4">Laporan Evaluasi Program dan Kinerja PKH</h2>
-          <div id="rekapSummaryCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4"></div>
-          <div id="rekapDetailContainer" class="space-y-4"></div>
+        <!-- Dokumen Laporan Resmi Admin -->
+        <div id="adminPrintArea" class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 doc-paper doc-card">
+          <div id="rekapDetailContainer"></div>
         </div>
       </div>
     </section>
@@ -163,14 +177,14 @@
     let adminData = { laporan: [], sdm: [] };
 
     const indikatorList = [
-      { key: 'gc', label: 'a. GC (Ground Checking)' },
+      { key: 'gc', label: 'a. GC' },
       { key: 'perlinsos', label: 'b. Perlinsos' },
-      { key: 'verkom', label: 'c. Verkom' },
-      { key: 'graduasi', label: 'd. Graduasi' },
-      { key: 'pemutakhiran', label: 'e. Pemutakhiran Data' }
+      { key: 'verkom', label: 'c. verkom' },
+      { key: 'graduasi', label: 'd.graduasi' },
+      { key: 'pemutakhiran', label: 'e. pemutakhiran data' }
     ];
 
-    // Render field Poin 2a-2e otomatis
+    // Render input Poin 2a - 2e
     const capaianBox = document.getElementById('capaianFields');
     indikatorList.forEach(item => {
       capaianBox.innerHTML += `
@@ -183,7 +197,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-medium">Persentase (%)</label>
-              <input type="number" name="${item.key}Persen" required step="0.01" min="0" max="100" placeholder="0.00" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <input type="number" name="${item.key}Persen" required step="0.01" min="0" max="100" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -195,11 +209,72 @@
       `;
     });
 
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function switchTab(tab) {
       document.getElementById('tabUser').classList.toggle('hidden', tab !== 'user');
       document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
-      document.getElementById('btnTabUser').className = tab === 'user' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950' : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
-      document.getElementById('btnTabAdmin').className = tab === 'admin' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950' : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
+      document.getElementById('btnTabUser').className = tab === 'user'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
+      document.getElementById('btnTabAdmin').className = tab === 'admin'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
+    }
+
+    // Susun html dokumen baku per laporan pendamping (urutan persis permintaan)
+    function buildSingleReportHtml(d, includeHeaderTitle = true) {
+      const kabDisplay = d.kabKota && d.kabKota.trim() ? esc(d.kabKota.trim()) : '........';
+      const subIdentitas = [d.namaPendamping, d.kecamatan].filter(Boolean).map(esc).join(' — ');
+
+      const capaianItemsHtml = indikatorList.map(i => {
+        const jml = esc(d[i.key + 'Jumlah'] ?? 0);
+        const pct = esc(d[i.key + 'Persen'] ?? 0);
+        const knd = esc(d[i.key + 'Kendala'] || '-');
+        const sls = esc(d[i.key + 'Solusi'] || '-');
+        const srn = esc(d[i.key + 'Saran'] || '-');
+        return `
+          <div style="margin-left:16px; margin-bottom:10px;">
+            <div><strong>${esc(i.label)}</strong>, (${jml}, ${pct}%).</div>
+            <div style="margin-left:14px;">Kendala: ${knd}</div>
+            <div style="margin-left:14px;">Solusi: ${sls}</div>
+            <div style="margin-left:14px;">Saran: ${srn}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="doc-block" style="margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid #cbd5e1;">
+          ${includeHeaderTitle ? `
+            <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:14px;">
+              LAPORAN EVALUASI PROGRAM DAN KINERJA
+            </div>
+          ` : ''}
+          <div style="font-weight:bold; margin-bottom:4px;">Kab/kota: ${kabDisplay}</div>
+          ${subIdentitas ? `<div style="font-size:10.5pt; color:#334155; margin-bottom:10px;">Pendamping / Wilayah: ${subIdentitas}</div>` : ''}
+
+          <div style="margin-bottom:12px;">
+            <div style="font-weight:bold; margin-bottom:4px;">1. Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, beserta usulan solusi dan saran</div>
+            <div style="margin-left:16px; margin-bottom:3px;"><strong>Permasalahan/Kendala:</strong> ${esc(d.p1Masalah || '-')}</div>
+            <div style="margin-left:16px; margin-bottom:3px;"><strong>Usulan Solusi:</strong> ${esc(d.p1Solusi || '-')}</div>
+            <div style="margin-left:16px;"><strong>Saran:</strong> ${esc(d.p1Saran || '-')}</div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <div style="font-weight:bold; margin-bottom:6px;">2. Laporan capaian atas :</div>
+            ${capaianItemsHtml}
+            <div style="margin-left:16px; margin-top:6px;">
+              <strong>(keberhasilan pencapaian pelaksanaan penugasan):</strong> ${esc(d.keberhasilan || '-')}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     async function submitLaporan(e) {
@@ -210,7 +285,7 @@
       }
       const btn = document.getElementById('btnSubmitUser');
       btn.disabled = true;
-      btn.textContent = 'Mengirim ke Spreadsheet...';
+      btn.textContent = 'Mengirim ke Database...';
 
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData.entries());
@@ -226,6 +301,7 @@
           lastSubmittedUser = { ...data, id: json.id, timestamp: json.timestamp };
           document.getElementById('successId').textContent = json.id;
           document.getElementById('successTime').textContent = json.timestamp;
+          document.getElementById('userDocPreview').innerHTML = buildSingleReportHtml(lastSubmittedUser, true);
           document.getElementById('formLaporan').classList.add('hidden');
           document.getElementById('userSuccessCard').classList.remove('hidden');
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -236,7 +312,7 @@
         alert('Koneksi gagal: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Kirim Laporan Sekarang';
+        btn.textContent = 'Kirim Laporan & Siapkan Dokumen';
       }
     }
 
@@ -246,27 +322,27 @@
       document.getElementById('userSuccessCard').classList.add('hidden');
     }
 
+    function wrapWordDocument(title, bodyHtml) {
+      return `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset='utf-8'>
+          <title>${esc(title)}</title>
+          <style>
+            @page { size: A4; margin: 2cm; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000000; }
+          </style>
+        </head>
+        <body>${bodyHtml}</body>
+        </html>
+      `;
+    }
+
     function downloadUserDoc() {
       if (!lastSubmittedUser) return;
-      const d = lastSubmittedUser;
-      const html = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
-        <head><meta charset='utf-8'><title>Bukti Laporan ${d.namaPendamping}</title></head>
-        <body style="font-family:Arial,sans-serif;font-size:11pt;">
-          <h2 style="text-align:center;">BUKTI PENGISIAN LAPORAN EVALUASI PKH</h2>
-          <p><b>ID:</b> ${d.id} | <b>Waktu:</b> ${d.timestamp}</p>
-          <p><b>Kab/Kota:</b> ${d.kabKota} | <b>Kecamatan:</b> ${d.kecamatan} | <b>Nama:</b> ${d.namaPendamping}</p>
-          <h3>1. Inventarisir Permasalahan / Kendala</h3>
-          <p><b>Kendala:</b> ${d.p1Masalah}<br><b>Solusi:</b> ${d.p1Solusi}<br><b>Saran:</b> ${d.p1Saran}</p>
-          <h3>2. Laporan Capaian</h3>
-          ${indikatorList.map(i => `
-            <p><b>${i.label}</b>: Jumlah ${d[i.key+'Jumlah']} (${d[i.key+'Persen']}%)<br>
-            Kendala: ${d[i.key+'Kendala']} | Solusi: ${d[i.key+'Solusi']} | Saran: ${d[i.key+'Saran']}</p>
-          `).join('')}
-          <p><b>Keberhasilan Penugasan:</b> ${d.keberhasilan || '-'}</p>
-        </body></html>
-      `;
-      triggerDownload(html, `Laporan_PKH_${d.namaPendamping.replace(/\s+/g,'_')}.doc`);
+      const html = wrapWordDocument('Laporan Evaluasi PKH', buildSingleReportHtml(lastSubmittedUser, true));
+      const safeName = (lastSubmittedUser.namaPendamping || 'Pendamping').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      triggerDownload(html, `Laporan_Evaluasi_${safeName}.doc`);
     }
 
     async function loginAdmin() {
@@ -289,7 +365,7 @@
           adminData = json.data;
           document.getElementById('adminLoginBox').classList.add('hidden');
           document.getElementById('adminDashboard').classList.remove('hidden');
-          renderAdminDashboard();
+          renderAdminDocument();
         } else {
           const errEl = document.getElementById('loginErr');
           errEl.textContent = json.message;
@@ -322,7 +398,7 @@
         if (json.status === 'success') {
           e.target.reset();
           await fetchAdminData(true);
-          alert('Data Poin 3 (SDM Bermasalah) tersimpan!');
+          alert('Laporan Poin 3 (Kinerja SDM) berhasil disimpan!');
         } else {
           alert(json.message);
         }
@@ -331,99 +407,99 @@
       }
     }
 
-    function renderAdminDashboard() {
+    function buildAdminFullReportHtml() {
       const lp = adminData.laporan || [];
       const sd = adminData.sdm || [];
-      document.getElementById('countLaporan').textContent = lp.length;
-      document.getElementById('countSdm').textContent = sd.length;
+      const kabUtama = (lp[0]?.kabKota || sd[0]?.kabKota || '').trim();
+      const kabHeader = kabUtama ? esc(kabUtama) : '........';
 
-      // Summary Cards
-      const sumBox = document.getElementById('rekapSummaryCards');
-      sumBox.innerHTML = indikatorList.map(i => {
-        const totalJml = lp.reduce((a, b) => a + (Number(b[i.key+'Jumlah']) || 0), 0);
-        const avgPct = lp.length ? (lp.reduce((a, b) => a + (Number(b[i.key+'Persen']) || 0), 0) / lp.length).toFixed(1) : '0.0';
-        return `<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-center">
-          <div class="text-[10px] font-bold text-blue-900 truncate">${i.label.replace(/^[a-e]\.\s/,'')}</div>
-          <div class="text-sm font-bold text-blue-950">${totalJml}</div>
-          <div class="text-[10px] text-emerald-700 font-semibold">${avgPct}% rata-rata</div>
-        </div>`;
+      // Gabungan per item untuk ringkasan Kab/Kota dan rincian per pendamping
+      const rekapPerPendamping = lp.length
+        ? lp.map(r => buildSingleReportHtml(r, false)).join('')
+        : `<div style="margin-left:16px; margin-bottom:14px; color:#64748b;">Belum ada laporan pendamping masuk.</div>`;
+
+      // Ringkasan angka capaian 2a - 2e
+      const ringkasanCapaian = indikatorList.map(i => {
+        const totalJml = lp.reduce((sum, r) => sum + (Number(r[i.key + 'Jumlah']) || 0), 0);
+        const rataPct = lp.length
+          ? (lp.reduce((sum, r) => sum + (Number(r[i.key + 'Persen']) || 0), 0) / lp.length).toFixed(2)
+          : '0.00';
+        return `
+          <div style="margin-left:16px; margin-bottom:8px;">
+            <div><strong>${esc(i.label)}</strong>, (Jumlah: ${totalJml}, Rata-rata: ${rataPct}%).</div>
+            <div style="margin-left:14px;">Kendala: ${lp.map(r => esc(r[i.key + 'Kendala'])).filter(Boolean).join('; ') || '-'}</div>
+            <div style="margin-left:14px;">Solusi: ${lp.map(r => esc(r[i.key + 'Solusi'])).filter(Boolean).join('; ') || '-'}</div>
+            <div style="margin-left:14px;">Saran: ${lp.map(r => esc(r[i.key + 'Saran'])).filter(Boolean).join('; ') || '-'}</div>
+          </div>
+        `;
       }).join('');
 
-      // Detail Table / Report
-      const box = document.getElementById('rekapDetailContainer');
-      box.innerHTML = `
-        <div>
-          <h3 class="font-bold text-blue-950 border-b pb-1 mb-2">1. Inventarisir Permasalahan / Kendala Lapangan (${lp.length} Pendamping)</h3>
-          <table class="w-full border-collapse border border-slate-300 text-[11px]">
-            <thead class="bg-slate-100"><tr>
-              <th class="border p-1.5 text-left">Pendamping / Kec</th>
-              <th class="border p-1.5 text-left">Kendala</th>
-              <th class="border p-1.5 text-left">Solusi & Saran</th>
-            </tr></thead>
-            <tbody>
-              ${lp.map(r => `<tr>
-                <td class="border p-1.5 align-top"><b>${r.namaPendamping}</b><br>${r.kecamatan}</td>
-                <td class="border p-1.5 align-top">${r.p1Masalah}</td>
-                <td class="border p-1.5 align-top"><b>Solusi:</b> ${r.p1Solusi}<br><b>Saran:</b> ${r.p1Saran}</td>
-              </tr>`).join('') || '<tr><td colspan="3" class="border p-2 text-center text-slate-400">Belum ada data</td></tr>'}
-            </tbody>
-          </table>
+      const keberhasilanGabungan = lp.length
+        ? lp.map(r => `<strong>${esc(r.namaPendamping)} (${esc(r.kecamatan)}):</strong> ${esc(r.keberhasilan || '-')}`).join('<br>')
+        : '-';
+
+      const poin3Html = sd.length
+        ? sd.map((s, idx) => `
+            <div class="doc-block" style="margin-left:16px; margin-bottom:10px; padding:8px 10px; border-left:3px solid #991b1b; background:#fffafa;">
+              <div><strong>${idx + 1}. Nama SDM (BNBA): ${esc(s.namaSdm)}</strong> — Wilayah Kerja: ${esc(s.wilayahKerja)} (${esc(s.kabKota || kabHeader)})</div>
+              <div style="margin-left:12px;"><strong>Permasalahan Kinerja:</strong> ${esc(s.uraianMasalah)}</div>
+              <div style="margin-left:12px;"><strong>Tindak Lanjut yang Sudah Dilakukan:</strong> ${esc(s.tindakLanjut)}</div>
+            </div>
+          `).join('')
+        : `<div style="margin-left:16px; color:#64748b;">Tidak ada laporan kinerja SDM bermasalah yang dicatat.</div>`;
+
+      return `
+        <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:14px;">
+          LAPORAN EVALUASI PROGRAM DAN KINERJA
         </div>
 
-        <div>
-          <h3 class="font-bold text-blue-950 border-b pb-1 mb-2">2. Detail Capaian Indikator (GC, Perlinsos, Verkom, Graduasi, Pemutakhiran)</h3>
-          <table class="w-full border-collapse border border-slate-300 text-[11px]">
-            <thead class="bg-slate-100"><tr>
-              <th class="border p-1.5 text-left">Pendamping</th>
-              <th class="border p-1.5">GC</th>
-              <th class="border p-1.5">Perlinsos</th>
-              <th class="border p-1.5">Verkom</th>
-              <th class="border p-1.5">Graduasi</th>
-              <th class="border p-1.5">Pemutakhiran</th>
-            </tr></thead>
-            <tbody>
-              ${lp.map(r => `<tr>
-                <td class="border p-1.5"><b>${r.namaPendamping}</b><br>${r.kecamatan}</td>
-                <td class="border p-1.5 text-center">${r.gcJumlah} (${r.gcPersen}%)</td>
-                <td class="border p-1.5 text-center">${r.perlinsosJumlah} (${r.perlinsosPersen}%)</td>
-                <td class="border p-1.5 text-center">${r.verkomJumlah} (${r.verkomPersen}%)</td>
-                <td class="border p-1.5 text-center">${r.graduasiJumlah} (${r.graduasiPersen}%)</td>
-                <td class="border p-1.5 text-center">${r.pemutakhiranJumlah} (${r.pemutakhiranPersen}%)</td>
-              </tr>`).join('') || '<tr><td colspan="6" class="border p-2 text-center text-slate-400">Belum ada data</td></tr>'}
-            </tbody>
-          </table>
+        <div style="font-weight:bold; margin-bottom:12px;">Kab/kota: ${kabHeader}</div>
+
+        <div class="doc-block" style="margin-bottom:14px;">
+          <div style="font-weight:bold; margin-bottom:4px;">1. Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, beserta usulan solusi dan saran</div>
+          ${lp.length ? lp.map(r => `
+            <div style="margin-left:16px; margin-bottom:8px;">
+              <div><strong>${esc(r.namaPendamping)} (${esc(r.kecamatan)}):</strong></div>
+              <div style="margin-left:14px;">Kendala: ${esc(r.p1Masalah)}</div>
+              <div style="margin-left:14px;">Usulan Solusi: ${esc(r.p1Solusi)}</div>
+              <div style="margin-left:14px;">Saran: ${esc(r.p1Saran)}</div>
+            </div>
+          `).join('') : '<div style="margin-left:16px;">-</div>'}
         </div>
 
-        <div>
-          <h3 class="font-bold text-red-900 border-b pb-1 mb-2">3. Laporan Kinerja SDM Bermasalah (BNBA) — Khusus Admin</h3>
-          <table class="w-full border-collapse border border-red-200 text-[11px]">
-            <thead class="bg-red-50"><tr>
-              <th class="border p-1.5 text-left">Nama SDM (BNBA)</th>
-              <th class="border p-1.5 text-left">Wilayah Kerja</th>
-              <th class="border p-1.5 text-left">Masalah</th>
-              <th class="border p-1.5 text-left">Tindak Lanjut</th>
-            </tr></thead>
-            <tbody>
-              ${sd.map(s => `<tr>
-                <td class="border p-1.5 font-semibold">${s.namaSdm}</td>
-                <td class="border p-1.5">${s.wilayahKerja}</td>
-                <td class="border p-1.5">${s.uraianMasalah}</td>
-                <td class="border p-1.5">${s.tindakLanjut}</td>
-              </tr>`).join('') || '<tr><td colspan="4" class="border p-2 text-center text-slate-400">Belum ada laporan Poin 3</td></tr>'}
-            </tbody>
-          </table>
+        <div class="doc-block" style="margin-bottom:16px;">
+          <div style="font-weight:bold; margin-bottom:6px;">2. Laporan capaian atas :</div>
+          ${ringkasanCapaian}
+          <div style="margin-left:16px; margin-top:8px;">
+            <strong>(keberhasilan pencapaian pelaksanaan penugasan):</strong><br>
+            ${keberhasilanGabungan}
+          </div>
+        </div>
+
+        <div class="doc-block" style="margin-bottom:16px;">
+          <div style="font-weight:bold; margin-bottom:6px;">3. Laporan atas kinerja SDM yang bermasalah di wilayah kerjanya masing-masing, BNBAnya. disertai dengan tindaklanjut yang sudah mereka lakukan</div>
+          ${poin3Html}
+        </div>
+
+        <div class="doc-block" style="margin-top:20px; padding-top:12px; border-top:1px dashed #94a3b8;">
+          <div style="font-weight:bold; margin-bottom:8px;">Lampiran Rincian per Pendamping:</div>
+          ${rekapPerPendamping}
         </div>
       `;
     }
 
+    function renderAdminDocument() {
+      const lp = adminData.laporan || [];
+      const sd = adminData.sdm || [];
+      document.getElementById('countLaporan').textContent = lp.length;
+      document.getElementById('countSdm').textContent = sd.length;
+      document.getElementById('rekapDetailContainer').innerHTML = buildAdminFullReportHtml();
+    }
+
     function exportAdminDoc() {
-      const content = document.getElementById('adminPrintArea').innerHTML;
-      const html = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
-        <head><meta charset='utf-8'><title>Rekap Evaluasi PKH</title></head>
-        <body style="font-family:Arial,sans-serif;font-size:10pt;">${content}</body></html>
-      `;
-      triggerDownload(html, `Rekap_Evaluasi_PKH_${new Date().toISOString().slice(0,10)}.doc`);
+      const html = wrapWordDocument('Rekap Laporan Evaluasi PKH', buildAdminFullReportHtml());
+      const today = new Date().toISOString().slice(0, 10);
+      triggerDownload(html, `Laporan_Evaluasi_Program_Kinerja_${today}.doc`);
     }
 
     function triggerDownload(htmlContent, filename) {
