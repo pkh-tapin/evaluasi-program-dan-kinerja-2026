@@ -46,7 +46,6 @@
 
     <!-- ================= TAB USER (POIN 1 & 2) ================= -->
     <section id="tabUser">
-      <!-- Kartu Sukses & Unduh Dokumen Individu -->
       <div id="userSuccessCard" class="hidden bg-white rounded-xl p-5 mb-5 shadow-sm border border-emerald-300">
         <div class="no-print bg-emerald-50 border border-emerald-200 rounded-lg p-4 mb-5 text-center">
           <div class="text-emerald-800 font-bold text-base mb-1">Laporan Berhasil Disimpan</div>
@@ -61,11 +60,9 @@
           </div>
         </div>
 
-        <!-- Pratinjau Dokumen User Sesuai Urutan -->
         <div id="userDocPreview" class="doc-paper"></div>
       </div>
 
-      <!-- Form Input Pendamping -->
       <form id="formLaporan" onsubmit="submitLaporan(event)" class="space-y-4 no-print">
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
           <h2 class="text-sm font-bold text-blue-950 border-b pb-2 mb-3">Identitas Wilayah & Pendamping</h2>
@@ -159,7 +156,6 @@
           </form>
         </div>
 
-        <!-- Dokumen Laporan Resmi Admin -->
         <div id="adminPrintArea" class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 doc-paper doc-card">
           <div id="rekapDetailContainer"></div>
         </div>
@@ -170,7 +166,7 @@
 
   <script>
     // GANTI DENGAN URL WEB APP GAS ANDA SETELAH DEPLOY
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyP-Bi4pCtr8jsCDK0rKhObmGPQyg4lxw0w8tUQi6QiHlov3Uv8t-4SLyyP_ZYSqh9r/exec';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbySjtOoUj3nctwiOpJowFxLQ5Eby9FJJmHrJV9aE3knMfBMacTwjq8CQXRUrmqY8TUh/exec';
 
     let lastSubmittedUser = null;
     let adminPassword = '';
@@ -184,9 +180,41 @@
       { key: 'pemutakhiran', label: 'e. pemutakhiran data' }
     ];
 
-    // Render input Poin 2a - 2e
+    // Render input Poin 2a - 2e (dengan form khusus untuk d.graduasi)
     const capaianBox = document.getElementById('capaianFields');
     indikatorList.forEach(item => {
+      const extraGraduasiHtml = item.key === 'graduasi' ? `
+        <div class="p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 space-y-2 mt-2">
+          <div class="text-[11px] font-bold text-amber-950">Rincian Target, Upload SIKS-NG, PPSE & Mandiri (Graduasi)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah Target Graduasi *</label>
+              <input type="number" name="graduasiTarget" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah Sudah Terisi *</label>
+              <input type="number" name="graduasiSudahTerisi" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah Upload di SIKS-NG *</label>
+              <input type="number" name="graduasiUploadSiksng" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah Belum Upload di SIKS-NG *</label>
+              <input type="number" name="graduasiBelumUploadSiksng" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah PPSE *</label>
+              <input type="number" name="graduasiPpse" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah Mandiri *</label>
+              <input type="number" name="graduasiMandiri" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+          </div>
+        </div>
+      ` : '';
+
       capaianBox.innerHTML += `
         <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
           <div class="font-bold text-xs text-blue-900">${item.label}</div>
@@ -200,6 +228,7 @@
               <input type="number" name="${item.key}Persen" required step="0.01" min="0" max="100" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
             </div>
           </div>
+          ${extraGraduasiHtml}
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input type="text" name="${item.key}Kendala" required placeholder="Kendala..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
             <input type="text" name="${item.key}Solusi" required placeholder="Solusi..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
@@ -228,7 +257,20 @@
         : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
     }
 
-    // Susun html dokumen baku per laporan pendamping (urutan persis permintaan)
+    function buildGraduasiRincianHtml(d) {
+      const target = esc(d.graduasiTarget ?? 0);
+      const terisi = esc(d.graduasiSudahTerisi ?? 0);
+      const upSiksng = esc(d.graduasiUploadSiksng ?? 0);
+      const blmSiksng = esc(d.graduasiBelumUploadSiksng ?? 0);
+      const ppse = esc(d.graduasiPpse ?? 0);
+      const mandiri = esc(d.graduasiMandiri ?? 0);
+      return `
+        <div style="margin-left:14px; margin-top:2px; margin-bottom:2px;">
+          Jumlah Target Graduasi: <strong>${target}</strong> | Jumlah Sudah Terisi: <strong>${terisi}</strong> | Jumlah Upload di SIKS-NG: <strong>${upSiksng}</strong> | Jumlah Belum Upload di SIKS-NG: <strong>${blmSiksng}</strong> | Jumlah PPSE: <strong>${ppse}</strong> | Jumlah Mandiri: <strong>${mandiri}</strong>
+        </div>
+      `;
+    }
+
     function buildSingleReportHtml(d, includeHeaderTitle = true) {
       const kabDisplay = d.kabKota && d.kabKota.trim() ? esc(d.kabKota.trim()) : '........';
       const subIdentitas = [d.namaPendamping, d.kecamatan].filter(Boolean).map(esc).join(' — ');
@@ -239,9 +281,11 @@
         const knd = esc(d[i.key + 'Kendala'] || '-');
         const sls = esc(d[i.key + 'Solusi'] || '-');
         const srn = esc(d[i.key + 'Saran'] || '-');
+        const gradExtra = i.key === 'graduasi' ? buildGraduasiRincianHtml(d) : '';
         return `
           <div style="margin-left:16px; margin-bottom:10px;">
             <div><strong>${esc(i.label)}</strong>, (${jml}, ${pct}%).</div>
+            ${gradExtra}
             <div style="margin-left:14px;">Kendala: ${knd}</div>
             <div style="margin-left:14px;">Solusi: ${sls}</div>
             <div style="margin-left:14px;">Saran: ${srn}</div>
@@ -413,20 +457,31 @@
       const kabUtama = (lp[0]?.kabKota || sd[0]?.kabKota || '').trim();
       const kabHeader = kabUtama ? esc(kabUtama) : '........';
 
-      // Gabungan per item untuk ringkasan Kab/Kota dan rincian per pendamping
+      const sumGradTarget = lp.reduce((s, r) => s + (Number(r.graduasiTarget) || 0), 0);
+      const sumGradTerisi = lp.reduce((s, r) => s + (Number(r.graduasiSudahTerisi) || 0), 0);
+      const sumGradUp = lp.reduce((s, r) => s + (Number(r.graduasiUploadSiksng) || 0), 0);
+      const sumGradBlm = lp.reduce((s, r) => s + (Number(r.graduasiBelumUploadSiksng) || 0), 0);
+      const sumGradPpse = lp.reduce((s, r) => s + (Number(r.graduasiPpse) || 0), 0);
+      const sumGradMandiri = lp.reduce((s, r) => s + (Number(r.graduasiMandiri) || 0), 0);
+
       const rekapPerPendamping = lp.length
         ? lp.map(r => buildSingleReportHtml(r, false)).join('')
         : `<div style="margin-left:16px; margin-bottom:14px; color:#64748b;">Belum ada laporan pendamping masuk.</div>`;
 
-      // Ringkasan angka capaian 2a - 2e
       const ringkasanCapaian = indikatorList.map(i => {
         const totalJml = lp.reduce((sum, r) => sum + (Number(r[i.key + 'Jumlah']) || 0), 0);
         const rataPct = lp.length
           ? (lp.reduce((sum, r) => sum + (Number(r[i.key + 'Persen']) || 0), 0) / lp.length).toFixed(2)
           : '0.00';
+        const gradRekapHtml = i.key === 'graduasi' ? `
+          <div style="margin-left:14px;">
+            Total Target Graduasi: <strong>${sumGradTarget}</strong> | Total Sudah Terisi: <strong>${sumGradTerisi}</strong> | Total Upload SIKS-NG: <strong>${sumGradUp}</strong> | Total Belum Upload SIKS-NG: <strong>${sumGradBlm}</strong> | Total PPSE: <strong>${sumGradPpse}</strong> | Total Mandiri: <strong>${sumGradMandiri}</strong>
+          </div>
+        ` : '';
         return `
           <div style="margin-left:16px; margin-bottom:8px;">
             <div><strong>${esc(i.label)}</strong>, (Jumlah: ${totalJml}, Rata-rata: ${rataPct}%).</div>
+            ${gradRekapHtml}
             <div style="margin-left:14px;">Kendala: ${lp.map(r => esc(r[i.key + 'Kendala'])).filter(Boolean).join('; ') || '-'}</div>
             <div style="margin-left:14px;">Solusi: ${lp.map(r => esc(r[i.key + 'Solusi'])).filter(Boolean).join('; ') || '-'}</div>
             <div style="margin-left:14px;">Saran: ${lp.map(r => esc(r[i.key + 'Saran'])).filter(Boolean).join('; ') || '-'}</div>
