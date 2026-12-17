@@ -505,30 +505,44 @@
       const kabUtama = (lp[0]?.kabKota || sd[0]?.kabKota || '').trim();
       const kabHeader = kabUtama ? esc(kabUtama) : '........';
 
+      // Akumulasi jumlah per indikator (2a - 2e)
+      const akumulasiIndikator = {};
+      let totalAkumulasiSemuaJumlah = 0;
+
+      indikatorList.forEach(i => {
+        const jml = lp.reduce((sum, r) => sum + (Number(r[i.key + 'Jumlah']) || 0), 0);
+        const pct = lp.length
+          ? (lp.reduce((sum, r) => sum + (Number(r[i.key + 'Persen']) || 0), 0) / lp.length).toFixed(2)
+          : '0.00';
+        akumulasiIndikator[i.key] = { jml, pct };
+        totalAkumulasiSemuaJumlah += jml;
+      });
+
+      // Akumulasi rincian Graduasi
       const sumGradTarget = lp.reduce((s, r) => s + (Number(r.graduasiTarget) || 0), 0);
       const sumGradTerisi = lp.reduce((s, r) => s + (Number(r.graduasiSudahTerisi) || 0), 0);
       const sumGradUp = lp.reduce((s, r) => s + (Number(r.graduasiUploadSiksng) || 0), 0);
       const sumGradBlm = lp.reduce((s, r) => s + (Number(r.graduasiBelumUploadSiksng) || 0), 0);
       const sumGradPpse = lp.reduce((s, r) => s + (Number(r.graduasiPpse) || 0), 0);
       const sumGradMandiri = lp.reduce((s, r) => s + (Number(r.graduasiMandiri) || 0), 0);
+      const totalAkumulasiGraduasiRincian =
+        sumGradTarget + sumGradTerisi + sumGradUp + sumGradBlm + sumGradPpse + sumGradMandiri;
 
       const rekapPerPendamping = lp.length
         ? lp.map(r => buildSingleReportHtml(r, false)).join('')
         : `<div style="margin-left:16px; margin-bottom:14px; color:#64748b;">Belum ada laporan pendamping masuk.</div>`;
 
       const ringkasanCapaian = indikatorList.map(i => {
-        const totalJml = lp.reduce((sum, r) => sum + (Number(r[i.key + 'Jumlah']) || 0), 0);
-        const rataPct = lp.length
-          ? (lp.reduce((sum, r) => sum + (Number(r[i.key + 'Persen']) || 0), 0) / lp.length).toFixed(2)
-          : '0.00';
+        const totalJml = akumulasiIndikator[i.key].jml;
+        const rataPct = akumulasiIndikator[i.key].pct;
         const gradRekapHtml = i.key === 'graduasi' ? `
           <div style="margin-left:14px;">
-            Total Target Graduasi: <strong>${sumGradTarget}</strong> | Total Sudah Terisi: <strong>${sumGradTerisi}</strong> | Total Upload SIKS-NG: <strong>${sumGradUp}</strong> | Total Belum Upload SIKS-NG: <strong>${sumGradBlm}</strong> | Total PPSE: <strong>${sumGradPpse}</strong> | Total Mandiri: <strong>${sumGradMandiri}</strong>
+            Akumulasi Target Graduasi: <strong>${sumGradTarget}</strong> | Akumulasi Sudah Terisi: <strong>${sumGradTerisi}</strong> | Akumulasi Upload SIKS-NG: <strong>${sumGradUp}</strong> | Akumulasi Belum Upload SIKS-NG: <strong>${sumGradBlm}</strong> | Akumulasi PPSE: <strong>${sumGradPpse}</strong> | Akumulasi Mandiri: <strong>${sumGradMandiri}</strong> (Total Rincian Graduasi: <strong>${totalAkumulasiGraduasiRincian}</strong>)
           </div>
         ` : '';
         return `
           <div style="margin-left:16px; margin-bottom:8px;">
-            <div><strong>${esc(i.label)}</strong>, (Jumlah: ${totalJml}, Rata-rata: ${rataPct}%).</div>
+            <div><strong>${esc(i.label)}</strong>, (Akumulasi Jumlah: <strong>${totalJml}</strong>, Rata-rata: <strong>${rataPct}%</strong>).</div>
             ${gradRekapHtml}
             <div style="margin-left:14px;">Kendala: ${lp.map(r => esc(r[i.key + 'Kendala'])).filter(Boolean).join('; ') || '-'}</div>
             <div style="margin-left:14px;">Solusi: ${lp.map(r => esc(r[i.key + 'Solusi'])).filter(Boolean).join('; ') || '-'}</div>
@@ -551,12 +565,60 @@
           `).join('')
         : `<div style="margin-left:16px; color:#64748b;">Tidak ada laporan kinerja SDM bermasalah yang dicatat.</div>`;
 
+      // Blok Ringkasan Keseluruhan Menjadi Satu & Akumulasi Seluruh Jumlah
+      const ringkasanMenjadiSatuHtml = `
+        <div class="doc-block" style="margin-bottom:16px; padding:12px 14px; border:1.5px solid #1e3a8a; background:#f8fafc;">
+          <div style="font-weight:bold; font-size:12.5pt; margin-bottom:6px; text-transform:uppercase;">
+            RINGKASAN KESELURUHAN & AKUMULASI JUMLAH SELURUH LAPORAN
+          </div>
+          <div style="margin-bottom:6px;">
+            <strong>Kab/kota:</strong> ${kabHeader} | <strong>Jumlah Pendamping Melapor:</strong> ${lp.length} | <strong>Jumlah Laporan Kinerja SDM (Poin 3):</strong> ${sd.length}
+          </div>
+          <div style="margin-bottom:6px;">
+            <strong>Akumulasi Seluruh Jumlah Capaian (GC + Perlinsos + Verkom + Graduasi + Pemutakhiran Data):</strong> <strong>${totalAkumulasiSemuaJumlah}</strong>
+            <br>
+            <span style="margin-left:12px; display:inline-block;">
+              Rincian Akumulasi Jumlah per Indikator:
+              GC = <strong>${akumulasiIndikator.gc.jml}</strong> (${akumulasiIndikator.gc.pct}%),
+              Perlinsos = <strong>${akumulasiIndikator.perlinsos.jml}</strong> (${akumulasiIndikator.perlinsos.pct}%),
+              Verkom = <strong>${akumulasiIndikator.verkom.jml}</strong> (${akumulasiIndikator.verkom.pct}%),
+              Graduasi = <strong>${akumulasiIndikator.graduasi.jml}</strong> (${akumulasiIndikator.graduasi.pct}%),
+              Pemutakhiran Data = <strong>${akumulasiIndikator.pemutakhiran.jml}</strong> (${akumulasiIndikator.pemutakhiran.pct}%)
+            </span>
+          </div>
+          <div style="margin-bottom:6px;">
+            <strong>Akumulasi Rincian Graduasi:</strong>
+            Target Graduasi = <strong>${sumGradTarget}</strong>,
+            Sudah Terisi = <strong>${sumGradTerisi}</strong>,
+            Upload SIKS-NG = <strong>${sumGradUp}</strong>,
+            Belum Upload SIKS-NG = <strong>${sumGradBlm}</strong>,
+            PPSE = <strong>${sumGradPpse}</strong>,
+            Mandiri = <strong>${sumGradMandiri}</strong>
+            (Total Akumulasi Rincian Graduasi = <strong>${totalAkumulasiGraduasiRincian}</strong>)
+          </div>
+          <div style="margin-bottom:4px;">
+            <strong>Ringkasan Poin 1 (Kendala, Solusi & Saran):</strong>
+            ${lp.length ? lp.map(r => `${esc(r.namaPendamping)} [${esc(r.kecamatan)}] — Kendala: ${esc(r.p1Masalah)}; Solusi: ${esc(r.p1Solusi)}; Saran: ${esc(r.p1Saran)}`).join(' | ') : '-'}
+          </div>
+          <div style="margin-bottom:4px;">
+            <strong>Ringkasan Keberhasilan Penugasan:</strong>
+            ${lp.length ? lp.map(r => `${esc(r.namaPendamping)}: ${esc(r.keberhasilan || '-')}`).join(' | ') : '-'}
+          </div>
+          <div>
+            <strong>Ringkasan Poin 3 (Kinerja SDM Bermasalah / BNBA & Tindak Lanjut):</strong>
+            ${sd.length ? sd.map(s => `${esc(s.namaSdm)} (${esc(s.wilayahKerja)}) — Masalah: ${esc(s.uraianMasalah)}; Tindak Lanjut: ${esc(s.tindakLanjut)}`).join(' | ') : 'Tidak ada laporan SDM bermasalah.'}
+          </div>
+        </div>
+      `;
+
       return `
         <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:14px;">
           LAPORAN EVALUASI PROGRAM DAN KINERJA
         </div>
 
         <div style="font-weight:bold; margin-bottom:12px;">Kab/kota: ${kabHeader}</div>
+
+        ${ringkasanMenjadiSatuHtml}
 
         <div class="doc-block" style="margin-bottom:14px;">
           <div style="font-weight:bold; margin-bottom:4px;">1. Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, beserta usulan solusi dan saran</div>
