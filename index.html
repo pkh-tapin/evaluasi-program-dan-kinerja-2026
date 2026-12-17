@@ -100,6 +100,7 @@
     input[type="text"],
     input[type="number"],
     input[type="password"],
+    select,
     textarea {
       width: 100%;
       border: 1px solid #cbd5e1;
@@ -110,7 +111,7 @@
       background: #ffffff;
       color: #0f172a;
     }
-    input:focus, textarea:focus {
+    input:focus, select:focus, textarea:focus {
       outline: 2px solid #2563eb;
       outline-offset: -1px;
       border-color: #2563eb;
@@ -152,6 +153,22 @@
     .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .err-text { color: #dc2626; font-size: 12px; margin-top: 6px; }
 
+    /* Toast Notifikasi Selesai */
+    .toast-notif {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      background: #065f46;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      max-width: 340px;
+    }
+
     .doc-paper {
       font-family: "Times New Roman", Times, serif;
       color: #111827;
@@ -174,6 +191,9 @@
 </head>
 <body>
 
+  <!-- Notifikasi Toast Selesai -->
+  <div id="toastNotif" class="toast-notif hidden no-print"></div>
+
   <header class="app-header no-print">
     <div class="header-inner">
       <div>
@@ -192,7 +212,7 @@
     <section id="tabUser">
       <div id="userSuccessCard" class="hidden card">
         <div class="success-banner no-print">
-          <div class="success-title">Laporan Berhasil Disimpan</div>
+          <div class="success-title">Selesai! Laporan Berhasil Disimpan</div>
           <div class="success-meta">
             ID: <strong id="successId"></strong> | Waktu: <strong id="successTime"></strong><br>
             Data pendamping lain disembunyikan demi privasi. Silakan unduh Word (.doc) atau cetak PDF di bawah ini.
@@ -261,7 +281,7 @@
     <section id="tabAdmin" class="hidden">
       <div id="adminLoginBox" class="card login-box no-print">
         <h2 class="section-title">Login Admin / Katim</h2>
-        <p class="success-meta" style="text-align:left;">Akses laporan resmi gabungan, input kinerja SDM (BNBA), dan unduh Word/PDF.</p>
+        <p class="success-meta" style="text-align:left;">Akses laporan resmi gabungan, download per orang, input kinerja SDM (BNBA), dan unduh Word/PDF.</p>
         <input type="password" id="adminPassInput" placeholder="Masukkan password admin" style="margin-bottom:10px;">
         <button type="button" onclick="loginAdmin()" id="btnLoginAdmin" class="btn btn-navy" style="width:100%;">Masuk Dashboard</button>
         <p id="loginErr" class="err-text hidden"></p>
@@ -282,6 +302,22 @@
               <button type="button" onclick="exportAdminDoc()" class="btn btn-navy">Download Word (.doc)</button>
               <button type="button" onclick="window.print()" class="btn btn-green">Export / Cetak PDF</button>
               <button type="button" onclick="logoutAdmin()" class="btn btn-red">Keluar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download Laporan Per Orang (Sesuai Nama) -->
+        <div class="card no-print">
+          <h3 class="section-title">Download Laporan Per Orang (Sesuai Nama)</h3>
+          <div class="grid-3" style="align-items:end;">
+            <div style="grid-column: span 2;">
+              <label class="field-label">Pilih Nama Pendamping</label>
+              <select id="selectIndividu"></select>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="previewIndividuDoc()" class="btn btn-light">Lihat</button>
+              <button type="button" onclick="downloadIndividuDoc()" class="btn btn-navy">Download Word</button>
+              <button type="button" onclick="showGabunganDoc()" class="btn btn-outline">Kembali Gabungan</button>
             </div>
           </div>
         </div>
@@ -316,12 +352,21 @@
     let aiSynthesized = null;
 
     const indikatorList = [
-      { key: 'gc', label: 'GC' },
-      { key: 'perlinsos', label: 'Perlinsos' },
-      { key: 'verkom', label: 'verkom' },
-      { key: 'graduasi', label: 'graduasi' },
-      { key: 'pemutakhiran', label: 'pemutakhiran data' }
+      { key: 'gc', label: 'GC', letter: 'a' },
+      { key: 'perlinsos', label: 'Perlinsos', letter: 'b' },
+      { key: 'verkom', label: 'verkom', letter: 'c' },
+      { key: 'graduasi', label: 'graduasi', letter: 'd' },
+      { key: 'pemutakhiran', label: 'pemutakhiran data', letter: 'e' }
     ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toastNotif');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
 
     const capaianBox = document.getElementById('capaianFields');
     indikatorList.forEach(item => {
@@ -381,7 +426,6 @@
     });
 
     const formLaporanEl = document.getElementById('formLaporan');
-
     document.getElementById('userSuccessCard').classList.add('hidden');
     formLaporanEl.classList.remove('hidden');
 
@@ -409,7 +453,7 @@
     formLaporanEl.addEventListener('input', saveDraft);
     loadDraft();
 
-    async function fetchWithTimeout(url, options, timeoutMs = 25000) {
+    async function fetchWithTimeout(url, options, timeoutMs = 20000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -434,45 +478,70 @@
       document.getElementById('btnTabAdmin').className = tab === 'admin' ? 'btn-tab btn-tab-active' : 'btn-tab btn-tab-idle';
     }
 
-    function buildSingleReportHtml(d) {
+    function splitAndCleanPoints(rawText) {
+      if (rawText === null || rawText === undefined) return [];
+      const text = String(rawText).replace(/\r/g, '').trim();
+      if (!text) return [];
+      return text
+        .split(/\n+|(?=\b\d{1,2}[\.\)]\s+)/g)
+        .map(p => p.replace(/^\s*(?:\d{1,2}[\.\)]|[-•*]|[a-zA-Z][\.\)])\s*/g, '').replace(/\s+/g, ' ').trim())
+        .filter(p => {
+          if (!p) return false;
+          const low = p.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+          if (!low) return false;
+          if (['tidak ada', 'tdk ada', 'ga ada', 'gak ada', 'nihil', 'kosong', 'none', 'aman', 'belum ada'].includes(low)) return false;
+          return true;
+        });
+    }
+
+    function renderPointsInlineOrList(arr) {
+      const items = (Array.isArray(arr) ? arr : []).flatMap(x => splitAndCleanPoints(x));
+      if (!items.length) return '-';
+      if (items.length === 1) return esc(items[0]);
+      return `<ul style="margin:2px 0 2px 20px; padding:0;">${items.map(x => `<li style="margin-bottom:2px;">${esc(x)}</li>`).join('')}</ul>`;
+    }
+
+    // Format laporan per orang persis mengikuti gambar (1., 2. -> a.-e., (keberhasilan...))
+    function buildSingleReportHtml(d, showIdentity = true) {
       const kabDisplay = d.kabKota && d.kabKota.trim() ? esc(d.kabKota.trim()) : 'Tapin';
+      const identityLine = showIdentity
+        ? `<div style="margin-bottom:12px;">
+             <div><strong>Kab/kota: ${kabDisplay}</strong></div>
+             <div>Kecamatan: ${esc(d.kecamatan || '-')} | Nama Pendamping: <strong>${esc(d.namaPendamping || '-')}</strong></div>
+           </div>`
+        : `<div style="font-weight:bold; margin-bottom:12px;">Kab/kota: ${kabDisplay}</div>`;
+
       const gradLine = `Target Graduasi: <strong>${esc(d.graduasiTarget ?? 0)}</strong> | Sudah Terisi: <strong>${esc(d.graduasiSudahTerisi ?? 0)}</strong> | Upload SIKS-NG: <strong>${esc(d.graduasiUploadSiksng ?? 0)}</strong> | Belum Upload SIKS-NG: <strong>${esc(d.graduasiBelumUploadSiksng ?? 0)}</strong> | PPSE: <strong>${esc(d.graduasiPpse ?? 0)}</strong> | Mandiri: <strong>${esc(d.graduasiMandiri ?? 0)}</strong>`;
 
       const capaianHtml = indikatorList.map(i => {
         const jml = esc(d[i.key + 'Jumlah'] ?? 0);
         const pct = esc(d[i.key + 'Persen'] ?? 0);
-        const knd = esc(d[i.key + 'Kendala'] || '-');
-        const sls = esc(d[i.key + 'Solusi'] || '-');
-        const srn = esc(d[i.key + 'Saran'] || '-');
-        const extra = i.key === 'graduasi' ? `<div style="margin-left:14px;">${gradLine}</div>` : '';
+        const extra = i.key === 'graduasi' ? `<div style="margin-left:18px;">${gradLine}</div>` : '';
         return `
-          <div style="margin-left:16px; margin-bottom:8px;">
-            <div><strong>${esc(i.label)}</strong>, (${jml}, ${pct}%).</div>
+          <div style="margin-left:24px; margin-bottom:6px;">
+            <div><strong>${i.letter}. ${esc(i.label)}</strong>, (${jml}, ${pct}%). Kendala: ${esc(d[i.key + 'Kendala'] || '-')}, solusi: ${esc(d[i.key + 'Solusi'] || '-')}, saran: ${esc(d[i.key + 'Saran'] || '-')}.</div>
             ${extra}
-            <div style="margin-left:14px;">Kendala: ${knd}</div>
-            <div style="margin-left:14px;">Solusi: ${sls}</div>
-            <div style="margin-left:14px;">Saran: ${srn}</div>
           </div>
         `;
       }).join('');
 
       return `
         <div class="doc-block">
-          <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:12px;">
+          <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:14px;">
             EVALUASI PROGRAM DAN KINERJA PKH TAHUN 2026
           </div>
-          <div style="font-weight:bold; margin-bottom:10px;">Kab/kota: ${kabDisplay}</div>
+          ${identityLine}
           <div style="margin-bottom:12px;">
-            <div style="font-weight:bold; margin-bottom:4px;">Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, usulan solusi dan saran</div>
-            <div style="margin-left:16px;">Kendala: ${esc(d.p1Masalah || '-')}</div>
-            <div style="margin-left:16px;">Usulan Solusi: ${esc(d.p1Solusi || '-')}</div>
-            <div style="margin-left:16px;">Saran: ${esc(d.p1Saran || '-')}</div>
+            <div style="font-weight:bold; margin-bottom:4px;">1. Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, usulan solusi dan saran</div>
+            <div style="margin-left:24px;">Kendala: ${renderPointsInlineOrList([d.p1Masalah])}</div>
+            <div style="margin-left:24px;">Usulan Solusi: ${renderPointsInlineOrList([d.p1Solusi])}</div>
+            <div style="margin-left:24px;">Saran: ${renderPointsInlineOrList([d.p1Saran])}</div>
           </div>
           <div>
-            <div style="font-weight:bold; margin-bottom:6px;">Laporan capaian atas :</div>
+            <div style="font-weight:bold; margin-bottom:6px;">2. Laporan capaian atas :</div>
             ${capaianHtml}
-            <div style="margin-left:16px; margin-top:6px;">
-              <strong>(keberhasilan pencapaian pelaksanaan penugasan):</strong> ${esc(d.keberhasilan || '-')}
+            <div style="margin-top:8px;">
+              <strong>(keberhasilan pencapaian pelaksanaan penugasan):</strong> ${renderPointsInlineOrList([d.keberhasilan])}
             </div>
           </div>
         </div>
@@ -483,7 +552,7 @@
       e.preventDefault();
       const btn = document.getElementById('btnSubmitUser');
       btn.disabled = true;
-      btn.textContent = 'Menyimpan Realtime...';
+      btn.textContent = 'Menyimpan Cepat...';
 
       const data = Object.fromEntries(new FormData(e.target).entries());
       saveDraft();
@@ -501,9 +570,10 @@
           clearDraft();
           document.getElementById('successId').textContent = json.id;
           document.getElementById('successTime').textContent = json.timestamp || '-';
-          document.getElementById('userDocPreview').innerHTML = buildSingleReportHtml(lastSubmittedUser);
+          document.getElementById('userDocPreview').innerHTML = buildSingleReportHtml(lastSubmittedUser, true);
           formLaporanEl.classList.add('hidden');
           document.getElementById('userSuccessCard').classList.remove('hidden');
+          showToast('Selesai! Laporan berhasil disimpan.');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           alert('Gagal menyimpan: ' + (json.message || 'Respon tidak valid') + '\n\nTenang, seluruh isian Anda MASIH TERSIMPAN di form.');
@@ -546,9 +616,44 @@
 
     function downloadUserDoc() {
       if (!lastSubmittedUser) return;
-      const html = wrapWordDocument('EVALUASI PROGRAM DAN KINERJA PKH TAHUN 2026', buildSingleReportHtml(lastSubmittedUser));
+      const html = wrapWordDocument('EVALUASI PROGRAM DAN KINERJA PKH TAHUN 2026', buildSingleReportHtml(lastSubmittedUser, true));
       const safeName = (lastSubmittedUser.namaPendamping || 'Pendamping').replace(/[^a-zA-Z0-9_-]+/g, '_');
       triggerDownload(html, `Evaluasi_PKH_${safeName}.doc`);
+    }
+
+    function populateIndividuDropdown() {
+      const sel = document.getElementById('selectIndividu');
+      if (!sel) return;
+      const lp = adminData.laporan || [];
+      if (!lp.length) {
+        sel.innerHTML = `<option value="">-- Belum ada laporan masuk --</option>`;
+        return;
+      }
+      sel.innerHTML = lp.map((r, idx) =>
+        `<option value="${idx}">${esc(r.namaPendamping || 'Tanpa Nama')} — Kec. ${esc(r.kecamatan || '-')} (${esc(r.id || '')})</option>`
+      ).join('');
+    }
+
+    function previewIndividuDoc() {
+      const sel = document.getElementById('selectIndividu');
+      const idx = sel ? Number(sel.value) : -1;
+      const r = (adminData.laporan || [])[idx];
+      if (!r) return;
+      document.getElementById('rekapDetailContainer').innerHTML = buildSingleReportHtml(r, true);
+    }
+
+    function downloadIndividuDoc() {
+      const sel = document.getElementById('selectIndividu');
+      const idx = sel ? Number(sel.value) : -1;
+      const r = (adminData.laporan || [])[idx];
+      if (!r) return;
+      const html = wrapWordDocument('EVALUASI PROGRAM DAN KINERJA PKH TAHUN 2026', buildSingleReportHtml(r, true));
+      const safeName = (r.namaPendamping || 'Pendamping').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      triggerDownload(html, `Evaluasi_PKH_${safeName}.doc`);
+    }
+
+    function showGabunganDoc() {
+      renderAdminDocument();
     }
 
     async function loginAdmin() {
@@ -572,6 +677,7 @@
           aiSynthesized = null;
           document.getElementById('adminLoginBox').classList.add('hidden');
           document.getElementById('adminDashboard').classList.remove('hidden');
+          populateIndividuDropdown();
           await rapikanDenganAI(false);
         } else {
           const errEl = document.getElementById('loginErr');
@@ -608,7 +714,7 @@
           e.target.reset();
           e.target.elements.kabKota.value = 'Tapin';
           await fetchAdminData(true);
-          alert('Laporan kinerja SDM berhasil disimpan!');
+          showToast('Selesai! Laporan kinerja SDM berhasil disimpan.');
         } else {
           alert('Gagal: ' + json.message + '\nIsian Anda tetap ada di form.');
         }
@@ -624,9 +730,7 @@
       const dedupClean = (arr) => {
         const seen = new Set();
         const out = [];
-        arr.forEach(item => {
-          const clean = String(item || '').replace(/\s+/g, ' ').trim();
-          if (!clean || clean === '-') return;
+        arr.flatMap(item => splitAndCleanPoints(item)).forEach(clean => {
           const norm = clean.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
           if (!norm || seen.has(norm)) return;
           seen.add(norm);
@@ -733,7 +837,7 @@
           });
 
           if (badge) badge.textContent = 'AI GAS Aktif (Maksud Sama Digabung 1, Tanpa Nama)';
-          if (showAlertOnDone) alert('Laporan berhasil dipilah dan dirapikan oleh AI melalui GAS.');
+          if (showAlertOnDone) showToast('Selesai! Laporan berhasil dirapikan AI.');
         } else {
           aiSynthesized = buildFallbackSynthesized(lp, sd);
           if (badge) badge.textContent = 'Mode Lokal Aktif (Tanpa Nama)';
@@ -752,12 +856,7 @@
       }
     }
 
-    function renderPointsList(arr) {
-      const items = Array.isArray(arr) && arr.length ? arr : ['-'];
-      if (items.length === 1) return esc(items[0]);
-      return `<ul style="margin:2px 0 2px 18px; padding:0; list-style-type:disc;">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    }
-
+    // Format laporan resmi gabungan PERSIS sesuai gambar (1., 2. -> a. b. c. d. e., (keberhasilan...), 3.)
     function buildAdminOfficialReportHtml() {
       const lp = adminData.laporan || [];
       const sd = adminData.sdm || [];
@@ -788,18 +887,18 @@
       const capaianBlocksHtml = indikatorList.map(i => {
         const c = syn.capaian[i.key] || { kendala: ['-'], solusi: ['-'], saran: ['-'] };
         const gradRincianHtml = i.key === 'graduasi' ? `
-          <div style="margin-left:14px; margin-bottom:3px;">
-            Rincian Graduasi (Akumulasi): Jumlah Target Graduasi = <strong>${gradTarget}</strong>, Jumlah Sudah Terisi = <strong>${gradTerisi}</strong>, Jumlah Upload di SIKS-NG = <strong>${gradUpload}</strong>, Jumlah Belum Upload di SIKS-NG = <strong>${gradBelumUpload}</strong>, Jumlah PPSE = <strong>${gradPpse}</strong>, Jumlah Mandiri = <strong>${gradMandiri}</strong> (Total Rincian Graduasi = <strong>${gradTotalRincian}</strong>).
+          <div style="margin-left:18px; margin-bottom:2px;">
+            Rincian Graduasi (Akumulasi): Target = <strong>${gradTarget}</strong>, Sudah Terisi = <strong>${gradTerisi}</strong>, Upload SIKS-NG = <strong>${gradUpload}</strong>, Belum Upload SIKS-NG = <strong>${gradBelumUpload}</strong>, PPSE = <strong>${gradPpse}</strong>, Mandiri = <strong>${gradMandiri}</strong> (Total = <strong>${gradTotalRincian}</strong>).
           </div>
         ` : '';
 
         return `
-          <div class="doc-block" style="margin-left:16px; margin-bottom:10px;">
-            <div><strong>${esc(i.label)}</strong>, (Akumulasi Jumlah: <strong>${akum[i.key].jml}</strong>, Rata-rata: <strong>${akum[i.key].pct}%</strong>).</div>
+          <div class="doc-block" style="margin-left:24px; margin-bottom:8px;">
+            <div><strong>${i.letter}. ${esc(i.label)}</strong>, (${akum[i.key].jml}, ${akum[i.key].pct}%).</div>
             ${gradRincianHtml}
-            <div style="margin-left:14px;">Kendala: ${renderPointsList(c.kendala)}</div>
-            <div style="margin-left:14px;">Solusi: ${renderPointsList(c.solusi)}</div>
-            <div style="margin-left:14px;">Saran: ${renderPointsList(c.saran)}</div>
+            <div style="margin-left:18px;">Kendala: ${renderPointsInlineOrList(c.kendala)}</div>
+            <div style="margin-left:18px;">Solusi: ${renderPointsInlineOrList(c.solusi)}</div>
+            <div style="margin-left:18px;">Saran: ${renderPointsInlineOrList(c.saran)}</div>
           </div>
         `;
       }).join('');
@@ -812,42 +911,38 @@
 
       const sdmBlocksHtml = sdmList.length
         ? sdmList.map((s, idx) => `
-            <div class="doc-block" style="margin-left:16px; margin-bottom:8px;">
+            <div class="doc-block" style="margin-left:24px; margin-bottom:6px;">
               <div><strong>${idx + 1}. Wilayah Kerja: ${esc(s.wilayah || '-')}</strong></div>
-              <div style="margin-left:14px;">Permasalahan Kinerja (BNBA): ${esc(s.masalah || '-')}</div>
-              <div style="margin-left:14px;">Tindak Lanjut yang Sudah Dilakukan: ${esc(s.tindakLanjut || '-')}</div>
+              <div style="margin-left:18px;">Permasalahan Kinerja (BNBA): ${esc(s.masalah || '-')}</div>
+              <div style="margin-left:18px;">Tindak Lanjut yang Sudah Dilakukan: ${esc(s.tindakLanjut || '-')}</div>
             </div>
           `).join('')
-        : `<div style="margin-left:16px;">-</div>`;
+        : `<div style="margin-left:24px;">-</div>`;
 
       return `
         <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:14px;">
           EVALUASI PROGRAM DAN KINERJA PKH TAHUN 2026
         </div>
 
-        <div style="font-weight:bold; margin-bottom:12px;">Kab/kota: ${kabHeader}</div>
+        <div style="font-weight:bold; margin-bottom:14px;">Kab/kota: ${kabHeader}</div>
 
         <div class="doc-block" style="margin-bottom:14px;">
-          <div style="font-weight:bold; margin-bottom:4px;">Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, usulan solusi dan saran</div>
-          <div style="margin-left:16px; margin-bottom:4px;"><strong>Kendala:</strong> ${renderPointsList(syn.p1.kendala)}</div>
-          <div style="margin-left:16px; margin-bottom:4px;"><strong>Usulan Solusi:</strong> ${renderPointsList(syn.p1.solusi)}</div>
-          <div style="margin-left:16px;"><strong>Saran:</strong> ${renderPointsList(syn.p1.saran)}</div>
+          <div style="font-weight:bold; margin-bottom:4px;">1. Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, usulan solusi dan saran</div>
+          <div style="margin-left:24px; margin-bottom:3px;"><strong>Kendala:</strong> ${renderPointsInlineOrList(syn.p1.kendala)}</div>
+          <div style="margin-left:24px; margin-bottom:3px;"><strong>Usulan Solusi:</strong> ${renderPointsInlineOrList(syn.p1.solusi)}</div>
+          <div style="margin-left:24px;"><strong>Saran:</strong> ${renderPointsInlineOrList(syn.p1.saran)}</div>
         </div>
 
         <div class="doc-block" style="margin-bottom:14px;">
-          <div style="font-weight:bold; margin-bottom:6px;">Laporan capaian atas :</div>
-          <div style="margin-left:16px; margin-bottom:8px;">
-            <strong>Akumulasi Keseluruhan Jumlah Capaian:</strong> <strong>${totalSemuaJumlah}</strong>
-            (GC: <strong>${akum.gc.jml}</strong>, Perlinsos: <strong>${akum.perlinsos.jml}</strong>, verkom: <strong>${akum.verkom.jml}</strong>, graduasi: <strong>${akum.graduasi.jml}</strong>, pemutakhiran data: <strong>${akum.pemutakhiran.jml}</strong>).
-          </div>
+          <div style="font-weight:bold; margin-bottom:6px;">2. Laporan capaian atas :</div>
           ${capaianBlocksHtml}
-          <div class="doc-block" style="margin-left:16px; margin-top:8px;">
-            <strong>(keberhasilan pencapaian pelaksanaan penugasan):</strong> ${renderPointsList(syn.keberhasilan)}
+          <div class="doc-block" style="margin-top:8px;">
+            <strong>(keberhasilan pencapaian pelaksanaan penugasan):</strong> ${renderPointsInlineOrList(syn.keberhasilan)}
           </div>
         </div>
 
         <div class="doc-block">
-          <div style="font-weight:bold; margin-bottom:6px;">Laporan atas kinerja SDM yang bermasalah di wilayah kerjanya masing-masing, BNBAnya. disertai dengan tindaklajut yang sudah mereka lakukan</div>
+          <div style="font-weight:bold; margin-bottom:6px;">3. Laporan atas kinerja SDM yang bermasalah di wilayah kerjanya masing-masing, BNBAnya. disertai dengan tindaklajut yang sudah mereka lakukan</div>
           ${sdmBlocksHtml}
         </div>
       `;
