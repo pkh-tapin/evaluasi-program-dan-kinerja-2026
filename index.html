@@ -16,7 +16,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Header */
     .app-header {
       background: #0f172a;
       color: #ffffff;
@@ -26,7 +25,6 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
     }
     .header-inner {
-      max-w: 920px;
       max-width: 920px;
       margin: 0 auto;
       padding: 12px 16px;
@@ -50,7 +48,6 @@
     .btn-tab-active { background: #f59e0b; color: #0f172a; }
     .btn-tab-idle { background: #1e3a8a; color: #ffffff; }
 
-    /* Container & Cards */
     .main-wrap {
       max-width: 920px;
       margin: 0 auto;
@@ -85,7 +82,6 @@
     }
     .section-title-red { color: #7f1d1d; }
 
-    /* Grid & Inputs */
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .stack-sm > * + * { margin-top: 10px; }
@@ -120,7 +116,6 @@
       border-color: #2563eb;
     }
 
-    /* Buttons */
     .btn {
       border: none;
       border-radius: 8px;
@@ -157,7 +152,6 @@
     .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .err-text { color: #dc2626; font-size: 12px; margin-top: 6px; }
 
-    /* Dokumen Resmi Cetak & Word */
     .doc-paper {
       font-family: "Times New Roman", Times, serif;
       color: #111827;
@@ -180,7 +174,6 @@
 </head>
 <body>
 
-  <!-- HEADER NAVIGASI -->
   <header class="app-header no-print">
     <div class="header-inner">
       <div>
@@ -196,7 +189,6 @@
 
   <main class="main-wrap">
 
-    <!-- ================= TAB USER (POIN 1 & 2) ================= -->
     <section id="tabUser">
       <div id="userSuccessCard" class="hidden card">
         <div class="success-banner no-print">
@@ -233,7 +225,6 @@
           </div>
         </div>
 
-        <!-- Poin 1 -->
         <div class="card">
           <h2 class="section-title">Laporan inventarisir permasalahan/kendala dari pelaksanaan penugasan di lapangan, usulan solusi dan saran</h2>
           <div class="stack-sm">
@@ -252,7 +243,6 @@
           </div>
         </div>
 
-        <!-- Poin 2 -->
         <div class="card">
           <h2 class="section-title">Laporan capaian atas :</h2>
           <div id="capaianFields" class="stack-md"></div>
@@ -268,7 +258,6 @@
       </form>
     </section>
 
-    <!-- ================= TAB ADMIN (REKAP + POIN 3) ================= -->
     <section id="tabAdmin" class="hidden">
       <div id="adminLoginBox" class="card login-box no-print">
         <h2 class="section-title">Login Admin / Katim</h2>
@@ -297,13 +286,12 @@
           </div>
         </div>
 
-        <!-- Form Kinerja SDM BNBA (Khusus Admin) -->
         <div class="card card-red no-print">
           <h3 class="section-title section-title-red">Laporan atas kinerja SDM yang bermasalah di wilayah kerjanya masing-masing, BNBAnya. disertai dengan tindaklajut yang sudah mereka lakukan — Khusus Admin</h3>
           <form id="formSdm" onsubmit="submitSdm(event)" class="grid-2">
             <input type="text" name="kabKota" required value="Tapin" placeholder="Kab/kota (contoh: Tapin)">
             <input type="text" name="namaSdm" required placeholder="Nama SDM (BNBA)">
-            <input type="text" name="wilayahKerja" required placeholder="Wilayah kerja (Kecamatan / Desa)" class="grid-2" style="grid-column: 1 / -1;">
+            <input type="text" name="wilayahKerja" required placeholder="Wilayah kerja (Kecamatan / Desa)" style="grid-column: 1 / -1;">
             <textarea name="uraianMasalah" rows="2" required placeholder="Uraian kinerja SDM yang bermasalah..."></textarea>
             <textarea name="tindakLanjut" rows="2" required placeholder="Tindak lanjut yang sudah dilakukan..."></textarea>
             <button type="submit" id="btnSubmitSdm" class="btn btn-red" style="grid-column: 1 / -1;">Simpan Laporan Kinerja SDM</button>
@@ -394,7 +382,6 @@
 
     const formLaporanEl = document.getElementById('formLaporan');
 
-    // Pastikan kartu sukses selalu tersembunyi saat halaman baru dimuat
     document.getElementById('userSuccessCard').classList.add('hidden');
     formLaporanEl.classList.remove('hidden');
 
