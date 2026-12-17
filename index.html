@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evaluasi Program & Kinerja PKH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { overflow-x: hidden; background: #f1f5f9; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- HEADER -->
+  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-sm sm:text-base font-bold leading-tight">Evaluasi Program & Kinerja PKH</h1>
+        <p class="text-[11px] text-amber-300">Kabupaten / Kota • Kalimantan Selatan (WITA)</p>
+      </div>
+      <div class="flex gap-1.5">
+        <button onclick="switchTab('user')" id="btnTabUser" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950">Form Isi</button>
+        <button onclick="switchTab('admin')" id="btnTabAdmin" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white hover:bg-blue-700">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 py-5 pb-16">
+
+    <!-- ================= TAB USER (POIN 1 & 2) ================= -->
+    <section id="tabUser">
+      <div id="userSuccessCard" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-5 mb-5 text-center shadow-sm">
+        <div class="text-emerald-700 font-bold text-lg mb-1">Laporan Berhasil Terkirim!</div>
+        <p class="text-xs text-slate-600 mb-3">
+          ID Laporan: <strong id="successId"></strong> | Waktu: <strong id="successTime"></strong><br>
+          Demi menjaga privasi, Anda tidak dapat melihat data milik pendamping lain. Silakan unduh salinan bukti isian Anda di bawah ini.
+        </p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="downloadUserDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
+          <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">Cetak / PDF</button>
+          <button onclick="resetUserForm()" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold">Isi Baru</button>
+        </div>
+      </div>
+
+      <form id="formLaporan" onsubmit="submitLaporan(event)" class="space-y-4">
+        <!-- Identitas -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-blue-950 border-b pb-2 mb-3">Identitas Wilayah & Pendamping</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kabupaten / Kota *</label>
+              <input type="text" name="kabKota" required value="Kabupaten Tapin" class="w-full border rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kecamatan *</label>
+              <input type="text" name="kecamatan" required placeholder="Contoh: Tapin Utara" class="w-full border rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nama Pendamping *</label>
+              <input type="text" name="namaPendamping" required placeholder="Nama Lengkap" class="w-full border rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Poin 1 -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-blue-950 border-b pb-2 mb-3">1. Inventarisir Permasalahan / Kendala Pelaksanaan Penugasan di Lapangan</h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Permasalahan / Kendala *</label>
+              <textarea name="p1Masalah" rows="2" required class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Usulan Solusi *</label>
+              <textarea name="p1Solusi" rows="2" required class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Saran *</label>
+              <textarea name="p1Saran" rows="2" required class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Poin 2 -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-5">
+          <h2 class="text-sm font-bold text-blue-950 border-b pb-2">2. Laporan Capaian Pelaksanaan Penugasan</h2>
+
+          <!-- Container auto-generated 2a - 2e -->
+          <div id="capaianFields" class="space-y-5"></div>
+
+          <div class="pt-2 border-t">
+            <label class="block text-xs font-bold text-blue-950 mb-1">Keberhasilan Pencapaian Pelaksanaan Penugasan</label>
+            <textarea name="keberhasilan" rows="2" placeholder="Ringkasan capaian/keberhasilan menonjol di wilayah Anda..." class="w-full border rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitUser" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-bold py-3 rounded-xl text-sm shadow transition">
+          Kirim Laporan Sekarang
+        </button>
+      </form>
+    </section>
+
+    <!-- ================= TAB ADMIN (REKAP + POIN 3) ================= -->
+    <section id="tabAdmin" class="hidden">
+      <!-- Login Box -->
+      <div id="adminLoginBox" class="max-w-sm mx-auto bg-white rounded-xl p-5 shadow-sm border border-slate-200 mt-6">
+        <h2 class="text-sm font-bold text-blue-950 mb-1">Login Admin / Katim</h2>
+        <p class="text-xs text-slate-500 mb-3">Masukkan password admin untuk melihat rekap & mengisi Poin 3 (Kinerja SDM).</p>
+        <input type="password" id="adminPassInput" placeholder="Password Admin" class="w-full border rounded-lg px-3 py-2 text-xs mb-3 outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="loginAdmin()" id="btnLoginAdmin" class="w-full bg-blue-950 text-white py-2 rounded-lg text-xs font-bold">Masuk Dashboard</button>
+        <p id="loginErr" class="text-xs text-red-600 mt-2 hidden"></p>
+      </div>
+
+      <!-- Dashboard Admin -->
+      <div id="adminDashboard" class="hidden space-y-5">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+          <div>
+            <h2 class="text-sm font-bold text-blue-950">Dashboard Rekap Admin</h2>
+            <p class="text-xs text-slate-500">Total masuk: <strong id="countLaporan">0</strong> laporan | Poin 3 SDM: <strong id="countSdm">0</strong> entri</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="fetchAdminData(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+            <button onclick="exportAdminDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export Word (.doc)</button>
+            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export PDF / Cetak</button>
+            <button onclick="logoutAdmin()" class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Keluar</button>
+          </div>
+        </div>
+
+        <!-- Form Poin 3 (Khusus Admin) -->
+        <div class="bg-red-50 rounded-xl p-4 shadow-sm border border-red-200 no-print">
+          <h3 class="text-sm font-bold text-red-900 mb-3">3. Input Kinerja SDM Bermasalah (BNBA) — Khusus Admin</h3>
+          <form id="formSdm" onsubmit="submitSdm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" name="kabKota" required value="Kabupaten Tapin" placeholder="Kab/Kota" class="border rounded-lg px-3 py-2 text-xs bg-white">
+            <input type="text" name="namaSdm" required placeholder="Nama SDM (BNBA)" class="border rounded-lg px-3 py-2 text-xs bg-white">
+            <input type="text" name="wilayahKerja" required placeholder="Wilayah Kerja (Kec/Desa)" class="border rounded-lg px-3 py-2 text-xs bg-white sm:col-span-2">
+            <textarea name="uraianMasalah" rows="2" required placeholder="Uraian permasalahan kinerja..." class="border rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+            <textarea name="tindakLanjut" rows="2" required placeholder="Tindak lanjut yang sudah dilakukan..." class="border rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+            <button type="submit" id="btnSubmitSdm" class="sm:col-span-2 bg-red-800 hover:bg-red-700 text-white py-2 rounded-lg text-xs font-bold">Simpan Data Poin 3 ke Spreadsheet</button>
+          </form>
+        </div>
+
+        <!-- Area Cetak Rekap Resmi -->
+        <div id="adminPrintArea" class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 text-xs leading-relaxed">
+          <h2 class="text-center font-bold text-sm uppercase underline mb-4">Laporan Evaluasi Program dan Kinerja PKH</h2>
+          <div id="rekapSummaryCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4"></div>
+          <div id="rekapDetailContainer" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GAS ANDA SETELAH DEPLOY
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyP-Bi4pCtr8jsCDK0rKhObmGPQyg4lxw0w8tUQi6QiHlov3Uv8t-4SLyyP_ZYSqh9r/exec';
+
+    let lastSubmittedUser = null;
+    let adminPassword = '';
+    let adminData = { laporan: [], sdm: [] };
+
+    const indikatorList = [
+      { key: 'gc', label: 'a. GC (Ground Checking)' },
+      { key: 'perlinsos', label: 'b. Perlinsos' },
+      { key: 'verkom', label: 'c. Verkom' },
+      { key: 'graduasi', label: 'd. Graduasi' },
+      { key: 'pemutakhiran', label: 'e. Pemutakhiran Data' }
+    ];
+
+    // Render field Poin 2a-2e otomatis
+    const capaianBox = document.getElementById('capaianFields');
+    indikatorList.forEach(item => {
+      capaianBox.innerHTML += `
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-xs text-blue-900">${item.label}</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium">Jumlah</label>
+              <input type="number" name="${item.key}Jumlah" required min="0" placeholder="0" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium">Persentase (%)</label>
+              <input type="number" name="${item.key}Persen" required step="0.01" min="0" max="100" placeholder="0.00" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" name="${item.key}Kendala" required placeholder="Kendala..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            <input type="text" name="${item.key}Solusi" required placeholder="Solusi..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            <input type="text" name="${item.key}Saran" required placeholder="Saran..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+          </div>
+        </div>
+      `;
+    });
+
+    function switchTab(tab) {
+      document.getElementById('tabUser').classList.toggle('hidden', tab !== 'user');
+      document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
+      document.getElementById('btnTabUser').className = tab === 'user' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950' : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
+      document.getElementById('btnTabAdmin').className = tab === 'admin' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950' : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white';
+    }
+
+    async function submitLaporan(e) {
+      e.preventDefault();
+      if (GAS_URL.includes('GANTI_DENGAN')) {
+        alert('URL GAS belum diisi di dalam index.html!');
+        return;
+      }
+      const btn = document.getElementById('btnSubmitUser');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim ke Spreadsheet...';
+
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit_laporan', data })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          lastSubmittedUser = { ...data, id: json.id, timestamp: json.timestamp };
+          document.getElementById('successId').textContent = json.id;
+          document.getElementById('successTime').textContent = json.timestamp;
+          document.getElementById('formLaporan').classList.add('hidden');
+          document.getElementById('userSuccessCard').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          alert('Gagal: ' + json.message);
+        }
+      } catch (err) {
+        alert('Koneksi gagal: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Laporan Sekarang';
+      }
+    }
+
+    function resetUserForm() {
+      document.getElementById('formLaporan').reset();
+      document.getElementById('formLaporan').classList.remove('hidden');
+      document.getElementById('userSuccessCard').classList.add('hidden');
+    }
+
+    function downloadUserDoc() {
+      if (!lastSubmittedUser) return;
+      const d = lastSubmittedUser;
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head><meta charset='utf-8'><title>Bukti Laporan ${d.namaPendamping}</title></head>
+        <body style="font-family:Arial,sans-serif;font-size:11pt;">
+          <h2 style="text-align:center;">BUKTI PENGISIAN LAPORAN EVALUASI PKH</h2>
+          <p><b>ID:</b> ${d.id} | <b>Waktu:</b> ${d.timestamp}</p>
+          <p><b>Kab/Kota:</b> ${d.kabKota} | <b>Kecamatan:</b> ${d.kecamatan} | <b>Nama:</b> ${d.namaPendamping}</p>
+          <h3>1. Inventarisir Permasalahan / Kendala</h3>
+          <p><b>Kendala:</b> ${d.p1Masalah}<br><b>Solusi:</b> ${d.p1Solusi}<br><b>Saran:</b> ${d.p1Saran}</p>
+          <h3>2. Laporan Capaian</h3>
+          ${indikatorList.map(i => `
+            <p><b>${i.label}</b>: Jumlah ${d[i.key+'Jumlah']} (${d[i.key+'Persen']}%)<br>
+            Kendala: ${d[i.key+'Kendala']} | Solusi: ${d[i.key+'Solusi']} | Saran: ${d[i.key+'Saran']}</p>
+          `).join('')}
+          <p><b>Keberhasilan Penugasan:</b> ${d.keberhasilan || '-'}</p>
+        </body></html>
+      `;
+      triggerDownload(html, `Laporan_PKH_${d.namaPendamping.replace(/\s+/g,'_')}.doc`);
+    }
+
+    async function loginAdmin() {
+      const pass = document.getElementById('adminPassInput').value.trim();
+      const errEl = document.getElementById('loginErr');
+      errEl.classList.add('hidden');
+      adminPassword = pass;
+      await fetchAdminData(false);
+    }
+
+    async function fetchAdminData(forceRefresh) {
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'admin_login_and_fetch', password: adminPassword, forceRefresh })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          adminData = json.data;
+          document.getElementById('adminLoginBox').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          renderAdminDashboard();
+        } else {
+          const errEl = document.getElementById('loginErr');
+          errEl.textContent = json.message;
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        alert('Gagal memuat data admin: ' + err.message);
+      }
+    }
+
+    function logoutAdmin() {
+      adminPassword = '';
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminLoginBox').classList.remove('hidden');
+    }
+
+    async function submitSdm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitSdm');
+      btn.disabled = true;
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit_sdm', password: adminPassword, data })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          e.target.reset();
+          await fetchAdminData(true);
+          alert('Data Poin 3 (SDM Bermasalah) tersimpan!');
+        } else {
+          alert(json.message);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderAdminDashboard() {
+      const lp = adminData.laporan || [];
+      const sd = adminData.sdm || [];
+      document.getElementById('countLaporan').textContent = lp.length;
+      document.getElementById('countSdm').textContent = sd.length;
+
+      // Summary Cards
+      const sumBox = document.getElementById('rekapSummaryCards');
+      sumBox.innerHTML = indikatorList.map(i => {
+        const totalJml = lp.reduce((a, b) => a + (Number(b[i.key+'Jumlah']) || 0), 0);
+        const avgPct = lp.length ? (lp.reduce((a, b) => a + (Number(b[i.key+'Persen']) || 0), 0) / lp.length).toFixed(1) : '0.0';
+        return `<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-center">
+          <div class="text-[10px] font-bold text-blue-900 truncate">${i.label.replace(/^[a-e]\.\s/,'')}</div>
+          <div class="text-sm font-bold text-blue-950">${totalJml}</div>
+          <div class="text-[10px] text-emerald-700 font-semibold">${avgPct}% rata-rata</div>
+        </div>`;
+      }).join('');
+
+      // Detail Table / Report
+      const box = document.getElementById('rekapDetailContainer');
+      box.innerHTML = `
+        <div>
+          <h3 class="font-bold text-blue-950 border-b pb-1 mb-2">1. Inventarisir Permasalahan / Kendala Lapangan (${lp.length} Pendamping)</h3>
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead class="bg-slate-100"><tr>
+              <th class="border p-1.5 text-left">Pendamping / Kec</th>
+              <th class="border p-1.5 text-left">Kendala</th>
+              <th class="border p-1.5 text-left">Solusi & Saran</th>
+            </tr></thead>
+            <tbody>
+              ${lp.map(r => `<tr>
+                <td class="border p-1.5 align-top"><b>${r.namaPendamping}</b><br>${r.kecamatan}</td>
+                <td class="border p-1.5 align-top">${r.p1Masalah}</td>
+                <td class="border p-1.5 align-top"><b>Solusi:</b> ${r.p1Solusi}<br><b>Saran:</b> ${r.p1Saran}</td>
+              </tr>`).join('') || '<tr><td colspan="3" class="border p-2 text-center text-slate-400">Belum ada data</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-blue-950 border-b pb-1 mb-2">2. Detail Capaian Indikator (GC, Perlinsos, Verkom, Graduasi, Pemutakhiran)</h3>
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead class="bg-slate-100"><tr>
+              <th class="border p-1.5 text-left">Pendamping</th>
+              <th class="border p-1.5">GC</th>
+              <th class="border p-1.5">Perlinsos</th>
+              <th class="border p-1.5">Verkom</th>
+              <th class="border p-1.5">Graduasi</th>
+              <th class="border p-1.5">Pemutakhiran</th>
+            </tr></thead>
+            <tbody>
+              ${lp.map(r => `<tr>
+                <td class="border p-1.5"><b>${r.namaPendamping}</b><br>${r.kecamatan}</td>
+                <td class="border p-1.5 text-center">${r.gcJumlah} (${r.gcPersen}%)</td>
+                <td class="border p-1.5 text-center">${r.perlinsosJumlah} (${r.perlinsosPersen}%)</td>
+                <td class="border p-1.5 text-center">${r.verkomJumlah} (${r.verkomPersen}%)</td>
+                <td class="border p-1.5 text-center">${r.graduasiJumlah} (${r.graduasiPersen}%)</td>
+                <td class="border p-1.5 text-center">${r.pemutakhiranJumlah} (${r.pemutakhiranPersen}%)</td>
+              </tr>`).join('') || '<tr><td colspan="6" class="border p-2 text-center text-slate-400">Belum ada data</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-red-900 border-b pb-1 mb-2">3. Laporan Kinerja SDM Bermasalah (BNBA) — Khusus Admin</h3>
+          <table class="w-full border-collapse border border-red-200 text-[11px]">
+            <thead class="bg-red-50"><tr>
+              <th class="border p-1.5 text-left">Nama SDM (BNBA)</th>
+              <th class="border p-1.5 text-left">Wilayah Kerja</th>
+              <th class="border p-1.5 text-left">Masalah</th>
+              <th class="border p-1.5 text-left">Tindak Lanjut</th>
+            </tr></thead>
+            <tbody>
+              ${sd.map(s => `<tr>
+                <td class="border p-1.5 font-semibold">${s.namaSdm}</td>
+                <td class="border p-1.5">${s.wilayahKerja}</td>
+                <td class="border p-1.5">${s.uraianMasalah}</td>
+                <td class="border p-1.5">${s.tindakLanjut}</td>
+              </tr>`).join('') || '<tr><td colspan="4" class="border p-2 text-center text-slate-400">Belum ada laporan Poin 3</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportAdminDoc() {
+      const content = document.getElementById('adminPrintArea').innerHTML;
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head><meta charset='utf-8'><title>Rekap Evaluasi PKH</title></head>
+        <body style="font-family:Arial,sans-serif;font-size:10pt;">${content}</body></html>
+      `;
+      triggerDownload(html, `Rekap_Evaluasi_PKH_${new Date().toISOString().slice(0,10)}.doc`);
+    }
+
+    function triggerDownload(htmlContent, filename) {
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
