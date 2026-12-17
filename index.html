@@ -36,8 +36,8 @@
         <p class="text-[11px] text-amber-300">Kalimantan Selatan • Zona Waktu WITA</p>
       </div>
       <div class="flex gap-1.5">
-        <button onclick="switchTab('user')" id="btnTabUser" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950">Form Pendamping</button>
-        <button onclick="switchTab('admin')" id="btnTabAdmin" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white hover:bg-blue-700">Admin</button>
+        <button type="button" onclick="switchTab('user')" id="btnTabUser" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-blue-950">Form Pendamping</button>
+        <button type="button" onclick="switchTab('admin')" id="btnTabAdmin" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-800 text-white hover:bg-blue-700">Admin</button>
       </div>
     </div>
   </header>
@@ -54,9 +54,9 @@
             Data pendamping lain disembunyikan demi privasi. Silakan unduh Word (.doc) atau cetak PDF di bawah ini.
           </p>
           <div class="flex flex-wrap justify-center gap-2">
-            <button onclick="downloadUserDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
-            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Cetak / Simpan PDF</button>
-            <button onclick="resetUserForm()" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold">Isi Laporan Baru</button>
+            <button type="button" onclick="downloadUserDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
+            <button type="button" onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Cetak / Simpan PDF</button>
+            <button type="button" onclick="resetUserForm()" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold">Isi Laporan Baru</button>
           </div>
         </div>
 
@@ -125,7 +125,7 @@
         <h2 class="text-sm font-bold text-blue-950 mb-1">Login Admin / Katim</h2>
         <p class="text-xs text-slate-500 mb-3">Akses rekap laporan, input Poin 3 (Kinerja SDM BNBA), dan unduh laporan resmi.</p>
         <input type="password" id="adminPassInput" placeholder="Masukkan password admin" class="w-full border rounded-lg px-3 py-2 text-xs mb-3 outline-none focus:ring-2 focus:ring-blue-500">
-        <button onclick="loginAdmin()" id="btnLoginAdmin" class="w-full bg-blue-950 text-white py-2 rounded-lg text-xs font-bold">Masuk Dashboard</button>
+        <button type="button" onclick="loginAdmin()" id="btnLoginAdmin" class="w-full bg-blue-950 text-white py-2 rounded-lg text-xs font-bold">Masuk Dashboard</button>
         <p id="loginErr" class="text-xs text-red-600 mt-2 hidden"></p>
       </div>
 
@@ -136,10 +136,10 @@
             <p class="text-xs text-slate-500">Total pendamping masuk: <strong id="countLaporan">0</strong> | Data SDM Poin 3: <strong id="countSdm">0</strong></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="fetchAdminData(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
-            <button onclick="exportAdminDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
-            <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export / Cetak PDF</button>
-            <button onclick="logoutAdmin()" class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Keluar</button>
+            <button type="button" onclick="fetchAdminData(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+            <button type="button" onclick="exportAdminDoc()" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Download Word (.doc)</button>
+            <button type="button" onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Export / Cetak PDF</button>
+            <button type="button" onclick="logoutAdmin()" class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Keluar</button>
           </div>
         </div>
 
@@ -167,6 +167,7 @@
   <script>
     // GANTI DENGAN URL WEB APP GAS ANDA SETELAH DEPLOY
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbySjtOoUj3nctwiOpJowFxLQ5Eby9FJJmHrJV9aE3knMfBMacTwjq8CQXRUrmqY8TUh/exec';
+    const DRAFT_KEY = 'DRAFT_LAPORAN_PKH_V1';
 
     let lastSubmittedUser = null;
     let adminPassword = '';
@@ -237,6 +238,42 @@
         </div>
       `;
     });
+
+    const formLaporanEl = document.getElementById('formLaporan');
+
+    function saveDraft() {
+      const data = Object.fromEntries(new FormData(formLaporanEl).entries());
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        Object.keys(data).forEach(name => {
+          const el = formLaporanEl.elements[name];
+          if (el) el.value = data[name];
+        });
+      } catch (e) {}
+    }
+
+    function clearDraft() {
+      localStorage.removeItem(DRAFT_KEY);
+    }
+
+    formLaporanEl.addEventListener('input', saveDraft);
+    loadDraft();
+
+    async function fetchWithTimeout(url, options, timeoutMs = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     function esc(str) {
       return String(str ?? '')
@@ -327,22 +364,25 @@
         alert('URL GAS belum diisi di dalam index.html!');
         return;
       }
+
       const btn = document.getElementById('btnSubmitUser');
       btn.disabled = true;
-      btn.textContent = 'Mengirim ke Database...';
+      btn.textContent = 'Menyimpan Realtime...';
 
-      const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData.entries());
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      saveDraft();
 
       try {
-        const res = await fetch(GAS_URL, {
+        const res = await fetchWithTimeout(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'submit_laporan', data })
-        });
+        }, 20000);
+
         const json = await res.json();
         if (json.status === 'success') {
           lastSubmittedUser = { ...data, id: json.id, timestamp: json.timestamp };
+          clearDraft();
           document.getElementById('successId').textContent = json.id;
           document.getElementById('successTime').textContent = json.timestamp;
           document.getElementById('userDocPreview').innerHTML = buildSingleReportHtml(lastSubmittedUser, true);
@@ -350,10 +390,13 @@
           document.getElementById('userSuccessCard').classList.remove('hidden');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          alert('Gagal: ' + json.message);
+          alert('Gagal menyimpan: ' + json.message + '\n\nTenang, seluruh isian Anda MASIH TERSIMPAN di form.');
         }
       } catch (err) {
-        alert('Koneksi gagal: ' + err.message);
+        const msg = err.name === 'AbortError'
+          ? 'Koneksi terlalu lama (timeout).'
+          : 'Koneksi bermasalah: ' + err.message;
+        alert(msg + '\n\nTenang, seluruh isian Anda MASIH TETAP ADA di form. Silakan cek sinyal lalu klik Kirim lagi.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Kirim Laporan & Siapkan Dokumen';
@@ -361,6 +404,7 @@
     }
 
     function resetUserForm() {
+      clearDraft();
       document.getElementById('formLaporan').reset();
       document.getElementById('formLaporan').classList.remove('hidden');
       document.getElementById('userSuccessCard').classList.add('hidden');
@@ -399,11 +443,11 @@
 
     async function fetchAdminData(forceRefresh) {
       try {
-        const res = await fetch(GAS_URL, {
+        const res = await fetchWithTimeout(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'admin_login_and_fetch', password: adminPassword, forceRefresh })
-        });
+        }, 20000);
         const json = await res.json();
         if (json.status === 'success') {
           adminData = json.data;
@@ -431,23 +475,27 @@
       e.preventDefault();
       const btn = document.getElementById('btnSubmitSdm');
       btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
       const data = Object.fromEntries(new FormData(e.target).entries());
       try {
-        const res = await fetch(GAS_URL, {
+        const res = await fetchWithTimeout(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'submit_sdm', password: adminPassword, data })
-        });
+        }, 20000);
         const json = await res.json();
         if (json.status === 'success') {
           e.target.reset();
           await fetchAdminData(true);
           alert('Laporan Poin 3 (Kinerja SDM) berhasil disimpan!');
         } else {
-          alert(json.message);
+          alert('Gagal: ' + json.message + '\nIsian Anda tetap ada di form.');
         }
+      } catch (err) {
+        alert('Koneksi gagal/timeout. Isian Poin 3 Anda masih tetap ada, silakan coba klik Simpan lagi.');
       } finally {
         btn.disabled = false;
+        btn.textContent = 'Simpan Laporan Poin 3';
       }
     }
 
